@@ -1,0 +1,22 @@
+{
+  "pasarela": {
+    "ip": "10.172.18.18",
+    "puerto": 3000,
+    "ca_cert": "/home/estudiante/pki/publico/ca.crt",
+    "cert": "/home/estudiante/pki/pasarela/pasarela.crt",
+    "key": "/home/estudiante/pki/pasarela/pasarela.key",
+    "handshake_timeout": 10
+  },
+  "destino": {
+    "ip": "127.0.0.1",
+    "puerto": 5000
+  },
+  "autorizacion": {
+    "clientes_permitidos": [
+      "cliente-a"
+    ]
+  },
+  "log": {
+    "fichero": "pasarela.log"
+  }
+}
