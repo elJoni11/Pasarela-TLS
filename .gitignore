@@ -1,0 +1,16 @@
+# Private keys and generated PKI material
+*.key
+*.pem
+*.p12
+*.pfx
+*.csr
+*.srl
+ca-privado/
+pki/
+
+# Runtime artifacts and Python environments
+*.log
+.venv/
+venv/
+__pycache__/
+*.py[cod]

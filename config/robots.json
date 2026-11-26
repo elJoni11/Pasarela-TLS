@@ -1,0 +1,19 @@
+[
+    {
+        "id": 0,
+        "ip": "10.172.18.18",
+        "puerto": 3000,
+        "tipo": "primaria",
+        "ca_cert": "/home/estudiante/pki/publico/ca.crt",
+        "cert": "/home/estudiante/pki/cliente-a/cliente-a.crt",
+        "key": "/home/estudiante/pki/cliente-a/cliente-a.key",
+        "base_pos": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ]
+    }
+]

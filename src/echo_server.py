@@ -1,5 +1,6 @@
+#!/usr/bin/env python3
 """
-echo_server.py - Servidor TCP de pruebas para la Fase 3.
+Servidor TCP de pruebas para la Fase 3.
 Escucha en 127.0.0.1:5000 y devuelve tal cual los bytes recibidos.
 """
 import socket
@@ -24,7 +25,7 @@ def atender_conexion(conn, addr):
         conn.close()
 
 def main():
-    with socket.create_server((HOST, PORT), reuse_port=True) as server:
+    with socket.create_server((HOST, PORT), reuse_port=hasattr(socket, "SO_REUSEPORT")) as server:     # En Linux sirve con reuse_port=True
         print(f"[ECO] Servidor de eco escuchando en TCP {HOST}:{PORT}")
         while True:
             conn, addr = server.accept()

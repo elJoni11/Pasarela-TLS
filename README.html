@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>README — Pasarela TLS 1.3 mTLS para Robot UR3e</title>
+  <style>
+    :root {
+      --primary: #003865;
+      --primary-light: #0a5a9c;
+      --accent: #00857a;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 2.2rem 1.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .header-inner { max-width: 1080px; margin: 0 auto; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      margin-bottom: 0.65rem;
+    }
+
+    header h1 { margin: 0 0 0.45rem 0; font-size: 1.9rem; line-height: 1.25; }
+    header p { margin: 0; opacity: 0.92; max-width: 820px; }
+
+    .layout {
+      max-width: 1080px;
+      margin: 1.6rem auto 2.8rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    nav {
+      position: sticky;
+      top: 1.2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.05rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    nav h2 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 0.7rem 0;
+    }
+
+    nav ul { list-style: none; padding: 0; margin: 0; }
+    nav li { margin: 0.3rem 0; }
+    nav a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.9rem;
+      display: block;
+      padding: 0.25rem 0.45rem;
+      border-radius: 6px;
+    }
+    nav a:hover { background: #eaf2f8; color: var(--primary); }
+
+    main { min-width: 0; }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.7rem;
+      margin-bottom: 1.3rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    section.highlight {
+      border-top: 4px solid var(--accent);
+    }
+
+    section h2 {
+      margin-top: 0;
+      color: var(--primary);
+      border-bottom: 2px solid #edf2f7;
+      padding-bottom: 0.4rem;
+      font-size: 1.3rem;
+    }
+
+    section h3 {
+      color: var(--primary-light);
+      margin-top: 1.25rem;
+      margin-bottom: 0.45rem;
+      font-size: 1.03rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em;
+      background: #eef2f6;
+      color: #0f172a;
+      padding: 0.1rem 0.36rem;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      margin: 0.65rem 0 0.95rem;
+    }
+
+    pre code { background: transparent; color: inherit; padding: 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0 1rem;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #f1f5f9; color: var(--primary); font-weight: 600; }
+    tr:nth-child(even) td { background: #fafbfd; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 0.75rem 0;
+    }
+
+    .os-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .os-card h4 {
+      margin: 0 0 0.5rem 0;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+
+    .callout {
+      border-left: 4px solid var(--primary-light);
+      background: #eff6ff;
+      padding: 0.75rem 0.95rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.85rem 0;
+      font-size: 0.9rem;
+    }
+    .callout.warn { border-left-color: var(--warn); background: #fffbeb; }
+    .callout.danger { border-left-color: var(--danger); background: #fef2f2; }
+    .callout.ok { border-left-color: var(--accent); background: #ecfdf5; }
+
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      text-align: center;
+      overflow-x: auto;
+      margin: 0.8rem 0;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.1rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-danger { background: #fee2e2; color: #991b1b; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 1.2rem 1rem 2.2rem;
+    }
+
+    @media (max-width: 860px) {
+      .layout, .grid-2 { grid-template-columns: 1fr; }
+      nav { position: static; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      nav { display: none; }
+      .layout { display: block; max-width: 100%; }
+      section { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge">Redes de Comunicación Industriales · Práctica 3 · UR3e + TLS 1.3 mTLS</div>
+    <h1>Guía de Despliegue y Operación — Pasarela TLS 1.3 para UR3e</h1>
+    <p>
+      Procedimiento automatizado (Ubuntu y Windows) para preparar equipos limpios, generar o refirmar la PKI
+      al cambiar de aula/subred, desplegar la pasarela y operar el cliente seguro del robot UR3e.
+    </p>
+  </div>
+</header>
+
+<div class="layout">
+  <nav>
+    <h2>Índice</h2>
+    <ul>
+      <li><a href="#despliegue-inicial">1. Despliegue desde cero</a></li>
+      <li><a href="#cambio-aula">2. Despliegue en otra aula / subred</a></li>
+      <li><a href="#fase3">3. Prueba local (Eco Fase 3)</a></li>
+      <li><a href="#estructura">4. Estructura del repositorio</a></li>
+      <li><a href="#arquitectura">5. Arquitectura y JSON</a></li>
+      <li><a href="#demo">6. Comandos de demostración</a></li>
+      <li><a href="#wireshark-errores">7. Wireshark y diagnóstico</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- 1. DESPLIEGUE INICIAL -->
+    <section id="despliegue-inicial" class="highlight">
+      <h2>1. Guía de despliegue desde cero (2 equipos: Pasarela + Cliente)</h2>
+      <p>
+        Sigue estos pasos si partes de ordenadores sin configurar (por ejemplo, PC Pasarela en <code>10.172.18.18</code>
+        y PC/MV Cliente en <code>10.172.18.17</code>). Todo el proceso está automatizado para <strong>Ubuntu</strong> y <strong>Windows</strong>.
+      </p>
+
+      <h3><span class="step-badge">PASO 1</span> Preparar el entorno en ambos equipos</h3>
+      <p>
+        Clona o copia el repositorio en el PC Pasarela y en el PC Cliente y ejecuta el instalador eligiendo
+        <code>[1] Pasarela</code> o <code>[2] Cliente</code> (crea <code>.venv</code>, instala dependencias y avisa/configura el firewall en el puerto <code>3000</code>):
+      </p>
+      <div class="grid-2">
+        <div class="os-card">
+          <h4>Ubuntu / Linux</h4>
+          <pre><code>chmod +x exes/linux/*.sh
+./exes/linux/setup.sh</code></pre>
+        </div>
+        <div class="os-card">
+          <h4>Windows (CMD / doble clic)</h4>
+          <pre><code>exes\windows\setup.bat</code></pre>
+        </div>
+      </div>
+
+      <h3><span class="step-badge">PASO 2</span> Generar la PKI (solo una vez, en el PC Pasarela / CA)</h3>
+      <p>
+        Genera la CA raíz, las claves cifradas y los certificados de <code>pasarela</code> (con su IP en la SAN),
+        <code>cliente-a</code> y <code>cliente-b</code>, además del paquete distribuible <code>paquete_cliente.tar.gz</code>:
+      </p>
+      <div class="grid-2">
+        <div class="os-card">
+          <h4>Ubuntu / Linux</h4>
+          <pre><code>./exes/linux/pki_generator.sh
+# Crea ~/pki y ~/paquete_cliente.tar.gz</code></pre>
+        </div>
+        <div class="os-card">
+          <h4>Windows</h4>
+          <pre><code>exes\windows\pki_generator.bat
+# Crea %USERPROFILE%\pki y paquete_cliente.tar.gz</code></pre>
+        </div>
+      </div>
+
+      <h3><span class="step-badge">PASO 3</span> Llevar las credenciales al PC Cliente</h3>
+      <p>
+        Copia <strong>únicamente</strong> <code>paquete_cliente.tar.gz</code> al equipo cliente (USB o <code>scp</code>) y descomprímelo en su carpeta <code>pki</code>.
+        Este archivo solo contiene <code>publico/ca.crt</code>, <code>cliente-a/*</code> y <code>cliente-b/*</code> (nunca <code>ca.key</code> ni <code>pasarela.key</code>).
+      </p>
+      <div class="grid-2">
+        <div class="os-card">
+          <h4>Ubuntu / Linux (Cliente)</h4>
+          <pre><code>mkdir -p ~/pki
+tar -xzf paquete_cliente.tar.gz -C ~/pki</code></pre>
+        </div>
+        <div class="os-card">
+          <h4>Windows (Cliente)</h4>
+          <pre><code>mkdir "%USERPROFILE%\pki"
+tar -xzf paquete_cliente.tar.gz -C "%USERPROFILE%\pki"</code></pre>
+        </div>
+      </div>
+
+      <h3><span class="step-badge">PASO 4</span> Arrancar la Pasarela y el Cliente</h3>
+      <p>
+        Verifica en <code>config/config.json</code> las IPs de pasarela y robot, y lanza primero la pasarela y después el cliente:
+      </p>
+      <div class="grid-2">
+        <div class="os-card">
+          <h4>PC Pasarela (puerto TLS 3000)</h4>
+          <pre><code># Ubuntu:
+./exes/linux/lanzar_pasarela.sh
+
+# Windows:
+exes\windows\lanzar_pasarela.bat</code></pre>
+        </div>
+        <div class="os-card">
+          <h4>PC Cliente (conecta a IP_PASARELA:3000)</h4>
+          <pre><code># Ubuntu:
+./exes/linux/lanzar_cliente.sh
+
+# Windows:
+exes\windows\lanzar_cliente.bat</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CAMBIO DE AULA / SUBRED -->
+    <section id="cambio-aula" class="highlight">
+      <h2>2. Despliegue al cambiar de aula o subred (ej. <code>10.172.18.x</code> → <code>10.172.21.x</code>)</h2>
+      <p>
+        Al cambiar a otra red (como el aula de los robots reales <code>10.172.21.0/24</code>), la IP del PC que hace de pasarela cambia.
+        Como el cliente valida la IP contra la extensión <strong>SAN</strong> de <code>pasarela.crt</code>, es imprescindible refirmar ese certificado con la nueva IP.
+      </p>
+
+      <table>
+        <thead>
+          <tr><th>Elemento</th><th>¿Hay que rehacerlo al cambiar de aula?</th><th>Motivo</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>CA raíz</strong> (<code>ca.crt</code>, <code>ca.key</code>)</td>
+            <td><span class="pill pill-ok">NO</span></td>
+            <td>Es el ancla de confianza fija de toda tu PKI.</td>
+          </tr>
+          <tr>
+            <td><strong>Certificados cliente</strong> (<code>cliente-a.*</code>, <code>cliente-b.*</code>)</td>
+            <td><span class="pill pill-ok">NO</span></td>
+            <td>No llevan IP en SAN; la pasarela autoriza por su <code>CN</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Clave pasarela</strong> (<code>pasarela.key</code>, <code>pasarela.csr</code>)</td>
+            <td><span class="pill pill-ok">NO</span></td>
+            <td>Se reutiliza la misma clave privada y la misma contraseña.</td>
+          </tr>
+          <tr>
+            <td><strong>Certificado pasarela</strong> (<code>pasarela.crt</code>) + <code>config.json</code></td>
+            <td><span class="pill pill-warn">SÍ (Refirmar)</span></td>
+            <td>Debe incluir la nueva IP en <code>subjectAltName = IP:&lt;NUEVA_IP&gt;</code> y apuntar al nuevo robot.</td>
+          </tr>
+          <tr>
+            <td><strong><code>robots.json</code> en el Cliente</strong></td>
+            <td><span class="pill pill-warn">SÍ (Solo IP)</span></td>
+            <td>Actualizar la IP destino a la nueva IP de la pasarela.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Procedimiento exprés en el aula nueva (menos de 2 minutos)</h3>
+      <ol>
+        <li><strong>En el PC Pasarela:</strong> coloca tu carpeta <code>pki</code> en <code>~/pki</code> (o <code>%USERPROFILE%\pki</code>). Si el PC está vacío, ejecuta primero <code>setup</code> (opción 1).</li>
+        <li><strong>Refirma <code>pasarela.crt</code> y actualiza <code>config.json</code> en un solo paso:</strong>
+          <div class="grid-2">
+            <div class="os-card">
+              <h4>Ubuntu / Linux</h4>
+              <pre><code>./exes/linux/refirmar.sh
+./exes/linux/lanzar_pasarela.sh</code></pre>
+            </div>
+            <div class="os-card">
+              <h4>Windows</h4>
+              <pre><code>exes\windows\refirmar.bat
+exes\windows\lanzar_pasarela.bat</code></pre>
+            </div>
+          </div>
+          El script te muestra la IP actual del equipo, te pide la nueva IP de pasarela y la del robot, actualiza <code>pasarela.ext</code>, firma <code>pasarela.crt</code> con tu CA y regenera <code>config/config.json</code>.
+        </li>
+        <li><strong>En el PC Cliente:</strong> si es un PC nuevo, ejecuta <code>setup</code> (opción 2) y descomprime <code>paquete_cliente.tar.gz</code> en <code>pki</code>. Después lanza <code>lanzar_cliente</code>, responde <code>s</code> cuando pregunte si deseas actualizar la IP de la pasarela e introduce la nueva IP (ej. <code>10.172.21.30</code>).</li>
+      </ol>
+
+      <div class="callout danger">
+        <strong>Seguridad en traslados:</strong> <code>ca-privado/ca.key</code> solo se utiliza para emitir/refirmar certificados. Nunca la copies al PC cliente ni la subas a GitHub o al <code>.zip</code> de entrega.
+      </div>
+    </section>
+
+    <!-- 3. FASE 3 -->
+    <section id="fase3">
+      <h2>3. Prueba rápida sin robot (Servidor de eco — Fase 3)</h2>
+      <p>Para verificar la pasarela en local antes de conectar al UR3e real:</p>
+      <ol>
+        <li>Configura en <code>config/config.json</code> el destino <code>"ip": "127.0.0.1", "puerto": 5000</code>.</li>
+        <li>Lanza en dos terminales del PC Pasarela: <code>python3 src/echo_server.py</code> y <code>./exes/linux/lanzar_pasarela.sh</code>.</li>
+        <li>Desde el cliente prueba con OpenSSL (sustituye la IP por la de tu pasarela):
+          <pre><code>openssl s_client -connect 10.172.18.18:3000 -tls1_3 \
+  -CAfile ~/pki/publico/ca.crt \
+  -cert ~/pki/cliente-a/cliente-a.crt -key ~/pki/cliente-a/cliente-a.key \
+  -verify_ip 10.172.18.18 -verify_return_error</code></pre>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. ESTRUCTURA -->
+    <section id="estructura">
+      <h2>4. Estructura del repositorio</h2>
+      <pre><code>practica3-pasarela-tls/
+├── README.html                  # Esta guía
+├── .gitignore                   # Excluye .venv/, *.log, *.key, *.p12, pki/
+├── config/
+│   ├── config.json              # Configuración pasarela (IP, puertos, CN autorizados, rutas)
+│   └── robots.json              # Configuración cliente (IP pasarela/robot y rutas PKI)
+├── src/
+│   ├── pasarela.py              # Pasarela transparente TLS 1.3 mTLS (P1–P16)
+│   ├── echo_server.py           # Servidor TCP de eco para Fase 3
+│   ├── cliente.py               # Lanzador unificado (configuración + 4 modos TCP/TLS)
+│   ├── primaria_tls.py          # Interfaz Primaria 10 Hz (TLS 1.3 y --directo)
+│   ├── tiempo_real_tls.py       # Interfaz Tiempo Real 125 Hz (TLS 1.3 y --directo)
+│   ├── multirobot_tls.py        # Visualizador multirrobot (TLS 1.3 y --directo)
+│   └── ensenar_reproducir_tls.py# Teach &amp; Playback movej (TLS 1.3 y --directo)
+└── exes/
+    ├── linux/                   # setup.sh, pki_generator.sh, refirmar.sh, lanzar_*.sh
+    └── windows/                 # setup.bat, pki_generator.bat, refirmar.bat, lanzar_*.bat</code></pre>
+    </section>
+
+    <!-- 5. ARQUITECTURA Y JSON -->
+    <section id="arquitectura">
+      <h2>5. Resumen de arquitectura y configuración</h2>
+
+      <div class="diagram-box">
+        <svg width="700" height="145" viewBox="0 0 700 145" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cliente - Pasarela TLS 1.3 - Robot UR3e">
+          <defs>
+            <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0a5a9c" />
+            </marker>
+            <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+            </marker>
+          </defs>
+          <rect x="10" y="20" width="180" height="105" rx="9" fill="#fff" stroke="#0a5a9c" stroke-width="2"/>
+          <text x="100" y="48" text-anchor="middle" font-weight="700" font-size="13" fill="#003865">Cliente Seguro</text>
+          <text x="100" y="69" text-anchor="middle" font-size="11" fill="#334155">src/cliente.py · *_tls.py</text>
+          <text x="100" y="88" text-anchor="middle" font-size="10.5" fill="#64748b">cliente-a (clientAuth) + ca.crt</text>
+          <text x="100" y="106" text-anchor="middle" font-size="10.5" fill="#00857a">TLS 1.3 o --directo</text>
+
+          <line x1="195" y1="72" x2="255" y2="72" stroke="#0a5a9c" stroke-width="2.2" marker-start="url(#ab)" marker-end="url(#ab)"/>
+          <text x="225" y="54" text-anchor="middle" font-weight="700" font-size="11" fill="#0a5a9c">TLS 1.3 mTLS</text>
+          <text x="225" y="92" text-anchor="middle" font-size="10" fill="#64748b">Puerto 3000</text>
+
+          <rect x="260" y="12" width="205" height="120" rx="9" fill="#eff6ff" stroke="#003865" stroke-width="2.2"/>
+          <text x="362" y="38" text-anchor="middle" font-weight="700" font-size="13" fill="#003865">Pasarela (src/pasarela.py)</text>
+          <text x="362" y="59" text-anchor="middle" font-size="11" fill="#1e293b">pasarela-ur3e (serverAuth + SAN)</text>
+          <text x="362" y="77" text-anchor="middle" font-size="10.5" fill="#334155">Lista blanca CN + Timeout 10 s</text>
+          <text x="362" y="95" text-anchor="middle" font-size="10.5" fill="#00857a">2 hilos/cliente + Keepalive + close_notify</text>
+          <text x="362" y="114" text-anchor="middle" font-size="10" fill="#64748b">Log: pasarela.log</text>
+
+          <line x1="470" y1="72" x2="528" y2="72" stroke="#b45309" stroke-width="2.2" stroke-dasharray="5,4" marker-start="url(#aa)" marker-end="url(#aa)"/>
+          <text x="499" y="54" text-anchor="middle" font-weight="700" font-size="11" fill="#b45309">TCP claro</text>
+          <text x="499" y="92" text-anchor="middle" font-size="10" fill="#64748b">30001 / 5000</text>
+
+          <rect x="533" y="20" width="155" height="105" rx="9" fill="#fff" stroke="#b45309" stroke-width="2"/>
+          <text x="610" y="50" text-anchor="middle" font-weight="700" font-size="13" fill="#92400e">Robot UR3e / Eco</text>
+          <text x="610" y="72" text-anchor="middle" font-size="11" fill="#334155">Sin cambios</text>
+          <text x="610" y="92" text-anchor="middle" font-size="10.5" fill="#64748b">30001 (Primaria) / 30003</text>
+          <text x="610" y="109" text-anchor="middle" font-size="10.5" fill="#64748b">5000 (echo_server.py)</text>
+        </svg>
+      </div>
+
+      <ul>
+        <li><strong>Seguridad pasarela (P1–P16):</strong> Escucha solo en su IP asignada (puerto <code>3000</code>), fuerza TLS 1.3 exclusivo, exige certificado cliente validado únicamente contra <code>ca.crt</code>, autoriza por CN en <code>config/config.json</code>, atiende 4+ clientes concurrentes y ejecuta cierre ordenado con <code>close_notify</code> al pulsar <code>Ctrl+C</code>.</li>
+        <li><strong>Seguridad cliente (C1–C10):</strong> Todos los parámetros (IP, puerto, CA, cert, clave) son configurables en <code>config/robots.json</code> o por argumentos CLI; contraseñas ocultas con <code>getpass</code>; lógica de decodificación UR3e intacta; soporta modo <code>--directo</code> y medición de tiempos con <code>perf_counter</code>.</li>
+      </ul>
+    </section>
+
+    <!-- 6. DEMOSTRACIÓN -->
+    <section id="demo">
+      <h2>6. Comandos rápidos para pruebas y demostración</h2>
+      <p>Desde la máquina cliente (con el entorno virtual activado), todas las pruebas obligatorias se lanzan sin editar código:</p>
+      <table>
+        <thead>
+          <tr><th>Caso de prueba</th><th>Comando</th><th>Resultado esperado</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cliente A autorizado</strong></td>
+            <td><code>python3 src/primaria_tls.py</code></td>
+            <td>Muestra TLSv1.3, <code>TLS_AES_256_GCM_SHA384</code>, CN y caducidad de pasarela; telemetría en PyBullet idéntica a TCP directo.</td>
+          </tr>
+          <tr>
+            <td><strong>Cliente B (no autorizado)</strong></td>
+            <td><code>python3 src/primaria_tls.py --cert ~/pki/cliente-b/cliente-b.crt --key ~/pki/cliente-b/cliente-b.key --sin-gui</code></td>
+            <td>Handshake OK; pasarela registra <code>ACCESO DENEGADO</code> y cierra con <code>close_notify</code> sin abrir socket al robot.</td>
+          </tr>
+          <tr>
+            <td><strong>Sin certificado cliente</strong></td>
+            <td><code>python3 src/primaria_tls.py --sin-cert --sin-gui</code></td>
+            <td>Pasarela rechaza en handshake (<code>PEER_DID_NOT_RETURN_A_CERTIFICATE</code>); cliente recibe alerta <code>CERTIFICATE_REQUIRED</code> en el primer <code>recv()</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Certificado <code>serverAuth</code></strong></td>
+            <td><code>python3 src/primaria_tls.py --cert ~/pki/pasarela/pasarela.crt --key ~/pki/pasarela/pasarela.key --sin-gui</code></td>
+            <td>Rechazado por propósito inadecuado (<code>unsuitable certificate purpose</code> / <code>UNSUPPORTED_CERTIFICATE</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>CA de otro estudiante</strong></td>
+            <td><code>python3 src/primaria_tls.py --ca ~/pki/publico/ca_otro.crt --sin-gui</code></td>
+            <td>Error de verificación de la pasarela en <code>wrap_socket()</code> indicando el motivo de cadena inválida.</td>
+          </tr>
+          <tr>
+            <td><strong>4 clientes + 1 bloqueado</strong></td>
+            <td>3 × <code>primaria_tls.py --sin-gui</code> + <code>nc &lt;IP_PASARELA&gt; 3000</code></td>
+            <td>Los 3 clientes operan sin retraso; el bloqueado cae por <em>handshake timeout</em> a los 10 s.</td>
+          </tr>
+          <tr>
+            <td><strong>Directo vs Pasarela (C7/C10)</strong></td>
+            <td><code>python3 src/primaria_tls.py --directo --ip &lt;IP_ROBOT&gt; --puerto 30001</code></td>
+            <td>Conexión TCP directa para comparar latencia de establecimiento, tiempo por trama y tramas en claro.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 7. WIRESHARK Y ERRORES -->
+    <section id="wireshark-errores">
+      <h2>7. Filtros Wireshark y diagnóstico de errores (C8–C9)</h2>
+      <div class="callout ok">
+        <strong>Filtros en Wireshark (capturando en el PC Pasarela):</strong>
+        <code>tcp.port == 3000</code> (tramo cifrado: <em>Client Hello</em>, <em>Server Hello</em> TLS 1.3, certificados ocultos, <em>Application Data</em> y alertas) ·
+        <code>tcp.port == 30001</code> (tramo en claro hacia el robot con las mismas tramas visibles).
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Fallo detectado</th><th>Excepción</th><th>Diagnóstico mostrado por el cliente</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pasarela inalcanzable</td><td><code>TimeoutError</code></td><td>Destino inalcanzable (tiempo de espera agotado).</td></tr>
+          <tr><td>Pasarela parada / puerto cerrado</td><td><code>ConnectionRefusedError</code></td><td>Conexión rechazada por el destino.</td></tr>
+          <tr><td>Certificado pasarela inválido (CA/SAN/fecha)</td><td><code>ssl.SSLCertVerificationError</code></td><td>Certificado de la pasarela no válido + <code>verify_message</code>.</td></tr>
+          <tr><td>Certificado cliente rechazado por pasarela</td><td><code>ssl.SSLError</code> (en 1.er <code>recv()</code>)</td><td>Certificado cliente rechazado + <code>reason</code> (en TLS 1.3 la alerta llega al leer, no en <code>wrap_socket</code>).</td></tr>
+          <tr><td>Cliente B no autorizado o robot desconectado</td><td><code>recv() == b""</code></td><td>Conexión cerrada por la pasarela después del handshake.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Máster en Automatización, Electrónica y Control Industrial · Redes de Comunicación Industriales · Universidad de Deusto (2026–2027)
+</footer>
+
+</body>
+</html>
